@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>霍兰德职业能力测评系统 - 专业优化版</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --highlight: #ff6b6b;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        header {
+            background: var(--dark);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        header p {
+            opacity: 0.8;
+        }
+        .ribbon {
+            position: absolute;
+            top: 10px;
+            right: -30px;
+            background: var(--secondary);
+            color: white;
+            padding: 5px 40px;
+            transform: rotate(45deg);
+            font-weight: bold;
+        }
+        .section {
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+        }
+        .question {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        .question:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .question h3 {
+            color: var(--dark);
+            margin-bottom: 12px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px; /* 增加选项间距 */
+        }
+        /* 优化选项按钮样式 */
+        .option {
+            text-align: center;
+            padding: 12px 5px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .option:hover {
+            background: #edf7ff;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .option.selected {
+            background: #d4edff;
+            border-color: var(--primary);
+            font-weight: bold;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+            transform: scale(1.05);
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+        button:hover {
+            background: #2980b9;
+            transform: scale(1.03);
+        }
+        #result {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+        .type-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid var(--primary);
+        }
+        .recommend {
+            background: #e8f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-style: italic;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        /* 新增进度条样式 */
+        .progress-bar {
+            height: 8px;
+            background: #ddd;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        /* 题目导航 */
+        .question-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+        .nav-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover {
+            background: #f0f8ff;
+        }
+        .nav-btn.answered {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .nav-btn.current {
+            border: 2px solid var(--secondary);
+            font-weight: bold;
+        }
+        /* 响应式优化 */
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            .option {
+                padding: 10px 3px;
+                font-size: 0.9rem;
+            }
+            .nav-btn {
+                width: 30px;
+                height: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="ribbon">专业优化版</div>
+            <h1>霍兰德职业能力测评</h1>
+            <p>发现最适合你的职业方向</p>
+        </header>
+        
+        <div class="section" id="instructions">
+            <h2>测评说明</h2>
+            <p>本测试基于霍兰德职业兴趣理论（Holland Code），通过60道题目评估您的职业倾向。请根据实际情况选择最符合的选项：</p>
+            <ul style="margin: 15px 0 15px 30px;">
+                <li>1分：非常不符合</li>
+                <li>2分：不太符合</li>
+                <li>3分：一般符合</li>
+                <li>4分：比较符合</li>
+                <li>5分：非常符合</li>
+            </ul>
+            <p>完成测试后，系统将生成职业类型报告及面试建议。</p>
+        </div>
+        
+        <div class="section" id="test-section">
+            <h2>测评题目 <span id="progress-text">1/60</span></h2>
+            
+            <!-- 进度条 -->
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            
+            <!-- 题目导航 -->
+            <div class="question-nav" id="question-nav"></div>
+            
+            <div id="questions-container">
+                <!-- 问题由JS动态生成 -->
+            </div>
+            <button id="submit-btn">提交测试</button>
+        </div>
+        
+        <div class="section" id="result">
+            <h2>测评结果</h2>
+            <div id="result-content"></div>
+        </div>
+        
+        <footer>
+            <p>© 2025 霍兰德职业测评系统 | 本测试仅供参考，职业选择需结合个人实际情况</p>
+        </footer>
+    </div>
+
+    <script>
+        // 霍兰德六种职业类型
+        const HOLLAND_TYPES = {
+            R: { name: "现实型", desc: "动手能力强，喜欢工具和机器", color: "#e74c3c" },
+            I: { name: "研究型", desc: "好奇心强，擅长分析和思考", color: "#3498db" },
+            A: { name: "艺术型", desc: "创造力强，追求个性表达", color: "#9b59b6" },
+            S: { name: "社会型", desc: "乐于助人，擅长人际互动", color: "#2ecc71" },
+            E: { name: "企业型", desc: "领导力强，追求影响力", color: "#f1c40f" },
+            C: { name: "常规型", desc: "注重细节，偏好结构化工作", color: "#1abc9c" }
+        };
+
+        // 扩展题库至60题（每种类型10题）
+        const questions = [
+            // 现实型 (R)
+            { id: 1, text: "我喜欢修理机械装置", type: 'R' },
+            { id: 2, text: "我能熟练使用各种工具", type: 'R' },
+            { id: 3, text: "我喜欢户外工作和活动", type: 'R' },
+            { id: 4, text: "我喜欢亲手制作东西", type: 'R' },
+            { id: 5, text: "我对设备的工作原理感兴趣", type: 'R' },
+            { id: 6, text: "我更喜欢动手实践而非理论学习", type: 'R' },
+            { id: 7, text: "我擅长操作机械设备", type: 'R' },
+            { id: 8, text: "我对DIY项目很感兴趣", type: 'R' },
+            { id: 9, text: "我喜欢修理损坏的物品", type: 'R' },
+            { id: 10, text: "我更喜欢具体而非抽象的工作", type: 'R' },
+            
+            // 研究型 (I)
+            { id: 11, text: "我乐于解决复杂的数学问题", type: 'I' },
+            { id: 12, text: "我喜欢探索未知领域", type: 'I' },
+            { id: 13, text: "我对科学发现很感兴趣", type: 'I' },
+            { id: 14, text: "我喜欢阅读科学类书籍", type: 'I' },
+            { id: 15, text: "我擅长逻辑分析和推理", type: 'I' },
+            { id: 16, text: "我喜欢独立思考和研究", type: 'I' },
+            { id: 17, text: "我对新技术很敏感", type: 'I' },
+            { id: 18, text: "我喜欢解决难题的挑战", type: 'I' },
+            { id: 19, text: "我倾向于理性而非感性决策", type: 'I' },
+            { id: 20, text: "我喜欢观察分析自然现象", type: 'I' },
+            
+            // 艺术型 (A)
+            { id: 21, text: "我经常参与艺术创作活动", type: 'A' },
+            { id: 22, text: "我对色彩和形式很敏感", type: 'A' },
+            { id: 23, text: "我喜欢音乐创作或欣赏", type: 'A' },
+            { id: 24, text: "我有丰富的想象力", type: 'A' },
+            { id: 25, text: "我擅长表达内心情感", type: 'A' },
+            { id: 26, text: "我喜欢打破常规的创新", type: 'A' },
+            { id: 27, text: "我对艺术展览很感兴趣", type: 'A' },
+            { id: 28, text: "我重视个人表达的自由", type: 'A' },
+            { id: 29, text: "我经常产生创意想法", type: 'A' },
+            { id: 30, text: "我喜欢有美感的环境", type: 'A' },
+            
+            // 社会型 (S)
+            { id: 31, text: "我擅长帮助他人解决困难", type: 'S' },
+            { id: 32, text: "我喜欢教导他人", type: 'S' },
+            { id: 33, text: "我对社会服务活动很感兴趣", type: 'S' },
+            { id: 34, text: "我善于理解他人感受", type: 'S' },
+            { id: 35, text: "我乐意参加慈善活动", type: 'S' },
+            { id: 36, text: "我能有效调解人际纠纷", type: 'S' },
+            { id: 37, text: "我喜欢团队合作的工作", type: 'S' },
+            { id: 38, text: "我重视人际关系的和谐", type: 'S' },
+            { id: 39, text: "我善于倾听他人问题", type: 'S' },
+            { id: 40, text: "我关心社会公益事业", type: 'S' },
+            
+            // 企业型 (E)
+            { id: 41, text: "我能有效说服他人接受观点", type: 'E' },
+            { id: 42, text: "我喜欢领导和组织活动", type: 'E' },
+            { id: 43, text: "我对商业机会很敏感", type: 'E' },
+            { id: 44, text: "我愿意承担管理责任", type: 'E' },
+            { id: 45, text: "我擅长公开演讲", type: 'E' },
+            { id: 46, text: "我喜欢竞争性的环境", type: 'E' },
+            { id: 47, text: "我愿意冒险争取回报", type: 'E' },
+            { id: 48, text: "我对权力和地位有渴望", type: 'E' },
+            { id: 49, text: "我能迅速做出决策", type: 'E' },
+            { id: 50, text: "我善于发现和利用机会", type: 'E' },
+            
+            // 常规型 (C)
+            { id: 51, text: "我习惯将文件分门别类整理", type: 'C' },
+            { id: 52, text: "我喜欢有明确规则的工作", type: 'C' },
+            { id: 53, text: "我擅长处理数据和文档", type: 'C' },
+            { id: 54, text: "我注重工作细节", type: 'C' },
+            { id: 55, text: "我偏好结构化的工作环境", type: 'C' },
+            { id: 56, text: "我有良好的数字处理能力", type: 'C' },
+            { id: 57, text: "我擅长按流程完成任务", type: 'C' },
+            { id: 58, text: "我对错误和疏忽很敏感", type: 'C' },
+            { id: 59, text: "我喜欢整理和组织信息", type: 'C' },
+            { id: 60, text: "我偏好稳定可预测的工作", type: 'C' }
+        ];
+
+        // 当前显示的题目索引
+        let currentQuestionIndex = 0;
+        // 存储用户选择的答案
+        let userAnswers = Array(questions.length).fill(null);
+        
+        // 初始化测试
+        function initTest() {
+            const container = document.getElementById('questions-container');
+            const navContainer = document.getElementById('question-nav');
+            
+            // 生成题目导航
+            questions.forEach((_, index) => {
+                const navBtn = document.createElement('div');
+                navBtn.className = 'nav-btn';
+                navBtn.textContent = index + 1;
+                navBtn.dataset.index = index;
+                
+                navBtn.addEventListener('click', function() {
+                    showQuestion(parseInt(this.dataset.index));
+                });
+                
+                navContainer.appendChild(navBtn);
+            });
+            
+            // 显示第一个问题
+            showQuestion(0);
+            
+            // 更新进度
+            updateProgress();
+            
+            // 提交按钮事件
+            document.getElementById('submit-btn').addEventListener('click', calculateResult);
+        }
+        
+        // 显示指定索引的题目
+        function showQuestion(index) {
+            currentQuestionIndex = index;
+            const container = document.getElementById('questions-container');
+            const q = questions[index];
+            
+            container.innerHTML = `
+                <div class="question">
+                    <h3>Q${index+1}: ${q.text}</h3>
+                    <div class="options">
+                        ${[1,2,3,4,5].map(score => `
+                            <div class="option ${userAnswers[index] === score ? 'selected' : ''}" 
+                                 data-qid="${q.id}" data-score="${score}">
+                                ${score}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // 选项选择事件
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.addEventListener('click', function() {
+                    // 保存答案
+                    userAnswers[index] = parseInt(this.dataset.score);
+                    
+                    // 更新导航按钮状态
+                    document.querySelectorAll('.nav-btn').forEach(btn => {
+                        if(parseInt(btn.dataset.index) === index) {
+                            btn.classList.add('answered');
+                        }
+                    });
+                    
+                    // 更新进度
+                    updateProgress();
+                    
+                    // 高亮当前选项
+                    document.querySelectorAll(`.option[data-qid="${q.id}"]`)
+                        .forEach(el => el.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    // 自动跳到下一题（除非是最后一题）
+                    if(index < questions.length - 1) {
+                        setTimeout(() => showQuestion(index + 1), 300);
+                    }
+                });
+            });
+            
+            // 更新导航当前题目指示
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('current', parseInt(btn.dataset.index) === index);
+            });
+        }
+        
+        // 更新进度条
+        function updateProgress() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const percent = (answeredCount / questions.length) * 100;
+            
+            document.getElementById('progress').style.width = percent + '%';
+            document.getElementById('progress-text').textContent = `${answeredCount}/${questions.length}`;
+        }
+        
+        // 计算结果
+        function calculateResult() {
+            const scores = { R:0, I:0, A:0, S:0, E:0, C:0 };
+            let answered = 0;
+            
+            // 检查是否全部完成
+            userAnswers.forEach((answer, index) => {
+                if(answer !== null) {
+                    answered++;
+                    const type = questions[index].type;
+                    scores[type] += answer;
+                }
+            });
+            
+            // 检查完成度
+            if (answered < questions.length) {
+                alert(`请完成所有题目后再提交（已完成 ${answered}/${questions.length} 题）`);
+                // 跳转到第一个未答的题目
+                const firstUnanswered = userAnswers.findIndex(a => a === null);
+                if(firstUnanswered !== -1) {
+                    showQuestion(firstUnanswered);
+                }
+                return;
+            }
+            
+            // 排序类型
+            const typeArray = Object.entries(scores)
+                .map(([key, value]) => ({ type: key, score: value }))
+                .sort((a,b) => b.score - a.score);
+            
+            showResult(typeArray);
+        }
+        
+        // 显示结果
+        function showResult(results) {
+            const primaryType = results[0].type;
+            const container = document.getElementById('result-content');
+            
+            let html = `
+                <div class="type-card" style="border-left-color: ${HOLLAND_TYPES[primaryType].color}">
+                    <h3>您的职业代码：${primaryType}型 - ${HOLLAND_TYPES[primaryType].name}</h3>
+                    <p>${HOLLAND_TYPES[primaryType].desc}</p>
+                    
+                    <div class="recommend">
+                        <h4>💼 适合职业方向：</h4>
+                        <p>${getRecommendedJobs(primaryType)}</p>
+                        
+                        <h4>🎯 面试准备建议：</h4>
+                        <p>${getInterviewTips(primaryType)}</p>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top:30px;">完整类型得分</h3>
+            `;
+            
+            // 添加所有类型得分
+            results.forEach(res => {
+                const percent = Math.round((res.score / 50) * 100); // 每类型最高50分
+                html += `
+                    <div class="type-card" style="border-left-color: ${HOLLAND_TYPES[res.type].color}">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h4>${res.type}型 (${HOLLAND_TYPES[res.type].name})</h4>
+                            <span style="font-weight: bold; color: ${HOLLAND_TYPES[res.type].color}">${res.score}/50</span>
+                        </div>
+                        <div style="background:#eee; height:20px; border-radius:10px; margin:10px 0;">
+                            <div style="background:${HOLLAND_TYPES[res.type].color}; width:${percent}%; height:100%; border-radius:10px;"></div>
+                        </div>
+                        <p>百分比：${percent}%</p>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            document.getElementById('test-section').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+        
+        // 获取推荐职业
+        function getRecommendedJobs(type) {
+            const jobs = {
+                R: "机械工程师、电气技师、建筑师、运动员、飞行员、园艺师、木匠、工业设计师、健身教练、消防员",
+                I: "数据科学家、大学教授、药剂师、研发工程师、物理学家、生物学家、软件工程师、天文学家、地质学家、心理学家",
+                A: "平面设计师、音乐家、作家、艺术总监、建筑师、摄影师、演员、导演、广告创意、时装设计师",
+                S: "心理咨询师、教师、人力资源专员、社工、护士、职业顾问、社区工作者、导游、客户服务经理、牧师",
+                E: "市场营销总监、企业高管、律师、项目经理、政治家、销售经理、企业家、房地产经纪人、法官、管理顾问",
+                C: "会计师、行政主管、数据库管理员、税务顾问、银行职员、审计师、保险精算师、档案管理员、统计师、质量检查员"
+            };
+            return jobs[type] || "职业顾问";
+        }
+        
+        // 面试建议
+        function getInterviewTips(type) {
+            const tips = {
+                R: "1. 携带技能证书和资质证明\n2. 展示实际操作能力和项目经验\n3. 准备技术问题解决方案\n4. 强调安全和质量意识\n5. 提供工作成果的具体案例",
+                I: "1. 强调专业知识和分析能力\n2. 准备好案例研究和数据解读\n3. 展示研究成果和学术背景\n4. 体现批判性思维能力\n5. 准备回答技术评估问题",
+                A: "1. 携带作品集展示创造力\n2. 讲述创意构思过程和灵感来源\n3. 展示创新解决问题的能力\n4. 强调独特视角和审美能力\n5. 展示跨领域合作经历",
+                S: "1. 突出沟通协调能力\n2. 准备团队合作案例\n3. 展示解决冲突的经验\n4. 体现同理心和耐心\n5. 强调服务导向的态度",
+                E: "1. 展示领导力和决策能力\n2. 准备战略规划案例\n3. 展现说服能力\n4. 强调目标导向的结果\n5. 展示危机处理经验",
+                C: "1. 强调细节处理能力\n2. 准备流程优化案例\n3. 展示组织管理能力\n4. 强调准确性和可靠性\n5. 提供效率提升的具体案例"
+            };
+            return tips[type] || "根据岗位要求针对性准备案例";
+        }
+        
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', initTest);
+    </script>
+</body>
+</html>
